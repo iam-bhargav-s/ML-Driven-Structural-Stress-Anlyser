@@ -3,7 +3,7 @@
 A real-time **Blender 4.x + Machine Learning** visualizer comparing **20 m, 10-panel Pratt and Howe steel truss bridges** (identical joints, reversed diagonals) under moving traffic. Neural networks predict each bar's **influence lines** from bridge geometry alone, and `live_ml.py` computes bar forces, sag, and live **FEA physics cross-checks** on every frame.
 
 ## Key Highlights
-- **Live ML, Not Pre-Baked:** Every frame, vehicle axle loads are distributed to the 9 deck joints (**lever rule**), multiplied by the ML-predicted influence matrix (`F = G × p`), and checked against **yield (`250 MPa`)** and **Euler buckling (`π²EI / L²`)** for **`SHS 100×100×5` (`IS 2062 E250`)** steel.
+- **Live ML, Not Pre-Baked:** Every frame, vehicle axle loads are distributed to the 9 deck joints (**lever rule**), multiplied by the ML-predicted influence matrix, and checked against **yield (`250 MPa`)** and **Euler buckling ** for **`SHS 100×100×5` (`IS 2062 E250`)** steel.
 - **Instant Visual Encoding:** Solid stress colours (**blue → yellow → orange → red**), **dashed = compression**, **solid = tension**, `5×` exaggerated sag, and **3D roadside display boards** showing live `%`, status, load, physics check, worst bar, and a live influence-line graph.
 - **Failure Sequence (`34.1 s` / `1,023` frames @ `30 fps`):** Light traffic → `12 t` truck → `17 t` traffic jam → overloaded `24 t` truck stops → **Pratt hits `107%` and collapses** (slow-mo buckling close-up + split-screen fall) while **Howe holds at `96%`**.
 - **Interactive Proof (`TEST_TRUCK`):** Moving the purple `TEST_TRUCK` (`X = 0`, `Y = -7` for Pratt or `Y = 7` for Howe) or editing `weight_t` updates stresses instantly via `depsgraph_update_post`.
