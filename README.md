@@ -1,113 +1,26 @@
-# ML-Driven Structural Stress & Bridge Failure Visualizer (Pratt vs Howe)
+# ML-Driven Structural Stress & Bridge Failure Visualizer (Pratt vs. Howe)
 
-Neural networks learn, from the bridge geometry alone, how every bar of a 20 m steel truss
-bridge responds to load. In Blender, a Pratt and a Howe bridge (same joints, diagonals flipped)
-carry identical traffic - bicycles, cars, a van, trucks, a traffic jam and finally an overloaded
-truck - and a live script recomputes the ML-predicted stress in every bar every frame, so the
-colours, the sag and the stress readings follow the vehicles' wheels. The scene is a clean
-late-morning river crossing (sky, a low sun with long shadows, flowing water, a few trees) with
-solid stress colours. **Dashed bars are in compression (pushed), solid bars with a light centre
-line are in tension (pulled)**, so the Pratt/Howe difference is visible at a glance.
+A real-time **Blender 4.x + Machine Learning** visualizer comparing **20 m, 10-panel Pratt and Howe steel truss bridges** (identical joints, reversed diagonals) under moving traffic. Neural networks predict each bar's **influence lines** from bridge geometry alone, and `live_ml.py` computes bar forces, sag, and live **FEA physics cross-checks** on every frame.
 
-**The failure (34 s video).** When the 24 t truck stops on the bridges, the Pratt truss reaches
-107 % of capacity: its board flashes red and a title card explains what is happening. In slow
-motion the camera moves in on the critical top chord, which bows (buckles) while the deck sags
-at the kink. The span then breaks at the kink and both halves swing down into the river with a
-splash, the truck riding the falling deck. In the rendered video this part is a **split screen:
-Pratt collapsing on the left, Howe still standing on the right** (96 %, WARNING). A final card
-sums it up: same truck, same joints - only the diagonals differ.
+## Key Highlights
+- **Live ML, Not Pre-Baked:** Every frame, vehicle axle loads are distributed to the 9 deck joints (**lever rule**), multiplied by the ML-predicted influence matrix (`F = G × p`), and checked against **yield (`250 MPa`)** and **Euler buckling (`π²EI / L²`)** for **`SHS 100×100×5` (`IS 2062 E250`)** steel.
+- **Instant Visual Encoding:** Solid stress colours (**blue → yellow → orange → red**), **dashed = compression**, **solid = tension**, `5×` exaggerated sag, and **3D roadside display boards** showing live `%`, status, load, physics check, worst bar, and a live influence-line graph.
+- **Failure Sequence (`34.1 s` / `1,023` frames @ `30 fps`):** Light traffic → `12 t` truck → `17 t` traffic jam → overloaded `24 t` truck stops → **Pratt hits `107%` and collapses** (slow-mo buckling close-up + split-screen fall) while **Howe holds at `96%`**.
+- **Interactive Proof (`TEST_TRUCK`):** Moving the purple `TEST_TRUCK` (`X = 0`, `Y = -7` for Pratt or `Y = 7` for Howe) or editing `weight_t` updates stresses instantly via `depsgraph_update_post`.
 
-Each bridge has its own **roadside display board** standing on the grass beside its left approach
-road, with a blue (Pratt) or orange (Howe) stripe: the lower board in front belongs to the front
-bridge (Pratt), the higher board behind it to the back bridge (Howe). The board shows the bridge's name and its live readings: the ML stress as a
-bar meter and a percentage of capacity (the white tick is 100 %), the status (SAFE / MODERATE /
-WARNING / CRITICAL FAILURE), the weight on the span with the physics (FEA) cross-check, and the
-worst bar, and a **live influence-line graph**: the stress in the critical bar for the heaviest
-vehicle at every position along the span, with a dot where that vehicle is right now. Because the
-boards are real objects in the scene, the readings can be seen from any viewpoint, not only
-through the camera. The title, the phase line and the colour legend are small cards in the top
-corners of the camera view; short title cards appear at the bottom at the start of each phase.
+## Results (Unseen Test Seeds `[891, 999]`)
+- **Stage 1 (10-panel uniform load):** Neural Network (`2×256` MLP) achieves **R² = `0.982`** (Pratt & Howe), MAE **`6.6 / 6.0 kN`**, fail-load error **`~2.2%`**, critical-bar accuracy **`97.6% / 97.9%`**. *(Benchmarked against Linear, Random Forest, and scikit-learn Gradient Boosting.)*
+- **Stage 2 (10-panel moving-load influence lines, `40,000` bridges):** Neural Network (`2×512` MLP, `183` geometry features → `657` outputs) achieves force **R² = `0.987 / 0.989`**, truck-capacity error **`1.96% / 1.84%`**, worst truck position within `1 m` **`95.0% / 96.5%`**.
+- **Pratt vs. Howe (`3,731` paired unseen bridges):** Median 2-axle truck capacity **`18.5 t` (Pratt) vs. `20.2 t` (Howe)** — Howe carries more in **~64%** of pairs (and **66%** under uniform load). Because all bars are under `2.9 m` (below the `3.54 m` buckling crossover), **top-chord compression yielding governs** (~99% of cases).
 
-## Folder
+## How to Run
+- **Demo (Blender 4.x / 5.x):** Open `bridge_traffic.blend` (or run `build_bridges.py` in a new file) and press **Space**. If the bridges don't react after reopening, run `live_ml.py` once from the **Scripting** tab.
+- **Render Video:** Close Blender and double-click `render_video.bat` (laptop-safe EEVEE, resumable PNG frames → H.264 MP4; use `render_video.bat fast` for a half-size test).
+- **Retrain ML Pipeline (optional):** Download the raw dataset below into `data/` (`Pratt/`, `Howe/`), install Python 3.10+, and run `run_all.bat`.
 
-```
-arvr proj/
-├── data/                        TrussGraph dataset (Pratt/, Howe/) - already downloaded
-├── bridge_common.py             shared settings: steel section, vehicles, solver, steel checks
-├── prepare_data.py              Step 1: JSON files -> processed/*.npz tables
-├── train_model.py               Step 2: 4 models on the dataset's own load case -> metrics.txt
-├── predict_scenarios.py         Step 3: Pratt vs Howe under increasing uniform load -> results.json
-├── generate_influence_data.py   Step 4: influence lines for every dataset bridge (+ validation)
-├── train_traffic_model.py       Step 5: neural network for moving loads -> traffic_metrics.txt
-├── predict_traffic.py           Step 6: traffic scenario -> results_traffic.json
-├── build_bridges.py             Blender: builds the scene with traffic (main demo)
-├── live_ml.py                   Blender: the live ML engine that runs every frame
-├── render_stills.py             Blender: one PNG per traffic phase
-├── render_video.bat / .py       renders the video safely without the Blender window (resumable)
-├── build_bridges_uniform_load.py  Blender: the first, simpler version (uniform load stages)
-├── run_all.bat                  runs steps 1-6 on Windows with one double-click
-└── requirements.txt
-```
-
-## Run it
-
-**Python (steps 1-6).** Double-click `run_all.bat`. It installs the packages (first time only)
-and writes `results*.json`, `metrics.txt`, `traffic_metrics.txt` and `charts/`. If Windows says
-`python` is not found, install Python 3.10+ from python.org and tick **"Add python.exe to PATH"**.
-
-**Blender (4.x / 5.x).**
-1. **File > New > General** (the script clears the scene).
-2. **Scripting** tab > **Open** > `build_bridges.py` > **Run Script**.
-3. Back in the **Layout** tab press **Space** to play (34 s). The file is saved as `bridge_traffic.blend`.
-   The 3D view looks through the camera with *Rendered* shading and Blender's helper overlays
-   (relationship lines, floor grid, lamp/empty icons) switched off, so it looks like the final render.
-   Press **Shift+Alt+Z** to show the overlays again while editing.
-4. Live demo: the purple **TEST_TRUCK** (15 t) is parked out of shot. Click it in the **Outliner**
-   (Test_Truck collection), press **N**, and in **Location** type X = `0`, Y = `-7` (onto the Pratt)
-   or `7` (onto the Howe). The colours and that bridge's display board update instantly. Change its weight under
-   **Object properties > Custom Properties > weight_t**. Do this before frame 708 (for example at
-   frame 400): after that the Pratt bridge fails and collapses.
-5. Reopening `bridge_traffic.blend` later: if the bridges no longer react, go to **Scripting**,
-   pick `live_ml.py` in the text editor and press **Run Script** (Blender blocks auto-running
-   scripts unless you allow it in Preferences > Save & Load > Auto Run Python Scripts).
-
-**Renders.** Video: close Blender and double-click **`render_video.bat`** -> `renders/traffic_demo_0001-1023.mp4`
-(1023 frames, 34 s). It renders frame by frame in the background with laptop-safe settings, builds the
-split screen for the collapse, and can be run again to continue if it stops. `render_video.bat fast`
-makes a quick half-size test. Stills: run `render_stills.py` -> `renders/traffic_*.png`.
-
-## Method
-
-1. **Dataset check.** Each TrussGraph file is a 20 m truss, pinned at both ends, with a total
-   load of 1 spread over the top (deck) joints, solved with unit stiffness. Our own
-   direct-stiffness solver reproduces the dataset's forces and displacements exactly.
-2. **Stage 1 model (dataset load case).** Inputs are geometry only (joint coordinates, bar
-   lengths/directions, local depth and 1/depth). Outputs are all bar forces and joint
-   displacements. Bridges from 2 of the 10 random seeds (20%) are held out as unseen test
-   bridges. Best: neural network, R2 0.982.
-3. **Stage 2 model (moving loads).** Vehicles are moving point loads, so the network instead
-   learns each bridge's *influence lines*: the response to a load at each of the 9 deck joints
-   (657 outputs). Training targets come from the dataset's 40,000 geometries; combined with the
-   dataset's own load pattern they reproduce the dataset's labels to 1e-12, and the trained
-   network reproduces them with R2 0.988-0.990 on unseen bridges. Truck-capacity error: about 2%.
-4. **Live in Blender.** Each frame: axle loads -> deck joints (lever rule) -> bar forces = ML
-   influence lines x joint loads -> steel check (SHS 100x100x5, IS 2062 E250, yield 250 MPa,
-   Euler buckling for compression) -> utilisation -> colour. The physics influence lines are
-   evaluated alongside as an on-screen check.
-
-## Assumptions to mention in the viva
-
-- The deck sits on the top joints, where the dataset applies its loads; two trusses share each
-  vehicle equally; self-weight and dynamic (impact) effects are ignored.
-- Linear-elastic analysis: "failure" means the first bar reaches yield or Euler buckling.
-  The collapse after that is an illustrative animation (the span breaks at the failing bar and
-  both halves rotate about their bearings), not a nonlinear collapse simulation.
-- Every bar uses the same steel section; Euler buckling without imperfection factors (IS 800
-  column curves would give lower compression capacity).
-- Deformation in Blender is exaggerated (factor shown on screen) so the sag is visible.
+## Key Assumptions
+- Linear-elastic first-bar failure (post-yield collapse animation is illustrative, not nonlinear FEA).
+- Top-chord deck, two trusses sharing load equally, uniform `SHS 100×100×5` section, ideal Euler buckling (no IS 800 imperfection factors); self-weight and dynamic impact omitted.
 
 ## Dataset
-
-Mirtsopoulos, I. (ETH Zurich). *TrussGraph: A dataset of graph-based trusses for machine
-learning and structural design applications.* Zenodo, v2, 2026. DOI 10.5281/zenodo.21841194.
-Licence CC BY 4.0.
+Mirtsopoulos, I. (ETH Zürich). *TrussGraph: A dataset of graph-based trusses for machine learning and structural design applications.* Zenodo, v2, 2026. DOI: `10.5281/zenodo.21841194` (CC BY 4.0).
