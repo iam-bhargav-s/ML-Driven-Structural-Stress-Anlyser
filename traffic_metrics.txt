@@ -1,0 +1,10 @@
+Moving-load (traffic) model - unseen test bridges
+
+Pratt  Linear (baseline)       influence-line R2 (forces) 0.8519, (displacements) 0.6349; reproduces dataset forces R2 0.8397; truck capacity error 8.30%; worst truck position within 1 m: 83.2%
+Pratt  Neural Network          influence-line R2 (forces) 0.9867, (displacements) 0.9704; reproduces dataset forces R2 0.9879; truck capacity error 1.96%; worst truck position within 1 m: 95.0%
+Howe  Linear (baseline)        influence-line R2 (forces) 0.8747, (displacements) 0.6915; reproduces dataset forces R2 0.8705; truck capacity error 7.26%; worst truck position within 1 m: 87.6%
+Howe  Neural Network           influence-line R2 (forces) 0.9885, (displacements) 0.9751; reproduces dataset forces R2 0.9898; truck capacity error 1.84%; worst truck position within 1 m: 96.5%
+
+Standard truck (2-axle truck, axles 4.6 m apart, 65% / 35% of the weight) on 3731 test pairs with identical geometry:
+  median capacity  Pratt 18.5 t, Howe 20.2 t (ML)   |   physics: Pratt 18.5 t, Howe 20.1 t
+  Pratt carries the heavier truck in 35.6% of pairs (ML), 36.2% (physics)

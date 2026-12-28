@@ -1,0 +1,48 @@
+{
+  "Pratt|Linear (baseline)": {
+    "influence_force_R2": 0.8518854885844034,
+    "influence_disp_R2": 0.6349114226598095,
+    "dataset_forces_R2": 0.83970572298738,
+    "truck_capacity_MAPE_pct": 8.304241941925836,
+    "worst_truck_position_within_1m_pct": 83.25,
+    "train_s": 2.3151113986968994
+  },
+  "Pratt|Neural Network": {
+    "influence_force_R2": 0.9867220793694085,
+    "influence_disp_R2": 0.9704195152067918,
+    "dataset_forces_R2": 0.9879335436190072,
+    "truck_capacity_MAPE_pct": 1.9632972581235622,
+    "worst_truck_position_within_1m_pct": 94.975,
+    "train_s": 80.13843584060669
+  },
+  "Howe|Linear (baseline)": {
+    "influence_force_R2": 0.8746990141301291,
+    "influence_disp_R2": 0.6915264871792974,
+    "dataset_forces_R2": 0.8704901624736533,
+    "truck_capacity_MAPE_pct": 7.258514159430166,
+    "worst_truck_position_within_1m_pct": 87.575,
+    "train_s": 1.344677209854126
+  },
+  "Howe|Neural Network": {
+    "influence_force_R2": 0.9885258332910828,
+    "influence_disp_R2": 0.9751103431348271,
+    "dataset_forces_R2": 0.9898458611632264,
+    "truck_capacity_MAPE_pct": 1.8353807813691922,
+    "worst_truck_position_within_1m_pct": 96.45,
+    "train_s": 128.83531546592712
+  },
+  "truck_comparison": {
+    "pairs": 3731,
+    "truck": "2-axle truck, axles 4.6 m apart, 65% / 35% of the weight",
+    "median_truck_capacity_t_ml": {
+      "Pratt": 18.487407016535478,
+      "Howe": 20.164627567258858
+    },
+    "median_truck_capacity_t_physics": {
+      "Pratt": 18.54309700653359,
+      "Howe": 20.122977541922303
+    },
+    "pratt_stronger_pct_ml": 35.566872152238005,
+    "pratt_stronger_pct_physics": 36.18332886625569
+  }
+}

@@ -1,0 +1,25 @@
+# Raw dataset (3.66 GB) — download from Zenodo DOI: 10.5281/zenodo.21841194
+data/
+
+# Intermediate preprocessed arrays and trained model binaries
+processed/
+models/
+
+# Raw rendered PNG frame sequences (2.3+ GB) and broken 48-byte stubs
+renders/frames/
+renders/frames_*/
+renders/traffic_demo0001-0828.mp4
+renders/traffic_demo0001-1023.mp4
+
+# Blender backup files
+*.blend1
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local machine / IDE hooks
+.github/modernize/
+blender_path.txt
+.DS_Store
+Thumbs.db
