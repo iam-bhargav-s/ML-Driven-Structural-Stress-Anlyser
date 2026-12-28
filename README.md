@@ -1,6 +1,6 @@
-# ML-Driven Structural Stress & Bridge Failure Visualizer (Pratt vs. Howe)
+# ML-Driven Structural Stress & Bridge Failure Analyser (Pratt vs. Howe)
 
-A real-time **Blender 4.x + Machine Learning** visualizer comparing **20 m, 10-panel Pratt and Howe steel truss bridges** (identical joints, reversed diagonals) under moving traffic. Neural networks predict each bar's **influence lines** from bridge geometry alone, and `live_ml.py` computes bar forces, sag, and live **FEA physics cross-checks** on every frame.
+A real-time **Blender + Machine Learning** analyser comparing **10-panel Pratt and Howe steel truss bridges** (identical joints, reversed diagonals) under moving traffic. Neural networks predict each bar's **influence lines** from bridge geometry alone, and `live_ml.py` computes bar forces, sag, and live **FEA physics cross-checks** on every frame.
 
 ## Key Highlights
 - **Live ML, Not Pre-Baked:** Every frame, vehicle axle loads are distributed to the 9 deck joints (**lever rule**), multiplied by the ML-predicted influence matrix, and checked against **yield (`250 MPa`)** and **Euler buckling ** for **`SHS 100×100×5` (`IS 2062 E250`)** steel.
